@@ -41,4 +41,21 @@ export class AdminReportController {
   getTopSellers(@Query() query: TopItemsQueryDTO) {
     return this.adminReportService.getTopSellers(query);
   }
+
+  @Get('dashboard/summary')
+  @HttpCode(200)
+  getDashboardSummary(@Query() query: TopItemsQueryDTO) {
+    return this.adminReportService.getDashboardSummary(query);
+  }
+}
+
+@Controller('dashboard')
+export class DashboardController {
+  constructor(private readonly adminReportService: AdminReportService) {}
+
+  @Get('summary')
+  @HttpCode(200)
+  getSummary(@Query() query: TopItemsQueryDTO) {
+    return this.adminReportService.getDashboardSummary(query);
+  }
 }

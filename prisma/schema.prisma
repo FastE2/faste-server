@@ -73,9 +73,9 @@ model User {
   createdDiscounts            Discount[]            @relation("DiscountCreatedBy")
   updatedDiscounts            Discount[]            @relation("DiscountUpdatedBy")
   deletedDiscounts            Discount[]            @relation("DiscountDeletedBy")
-  createdVoucher              Voucher[]             @relation("VoucherCreatedBy")
-  updatedVoucher              Voucher[]             @relation("VoucherUpdatedBy")
-  deletedVoucher              Voucher[]             @relation("VoucherDeletedBy")
+  createdVoucher              Coupon[]              @relation("VoucherCreatedBy")
+  updatedVoucher              Coupon[]              @relation("VoucherUpdatedBy")
+  deletedVoucher              Coupon[]              @relation("VoucherDeletedBy")
   createdFlashSale            FlashSale[]           @relation("FlashSaleCreatedBy")
   updatedFlashSale            FlashSale[]           @relation("FlashSaleUpdatedBy")
   deletedFlashSale            FlashSale[]           @relation("FlashSaleDeletedBy")
@@ -551,7 +551,7 @@ model Discount {
   valueType ValueTypeDiscount
   value     Float
 
-  vouchers   Voucher[]
+  vouchers   Coupon[]
   categories DiscountCategory[]
   products   DiscountProduct[]
 
@@ -571,7 +571,7 @@ model Discount {
   @@index([deletedAt])
 }
 
-model Voucher {
+model Coupon {
   id            Int           @id @default(autoincrement())
   code          String        @unique
   totalQuantity Int
@@ -599,6 +599,7 @@ model Voucher {
   @@index([code])
   @@index([discountId])
   @@index([deletedAt])
+  @@map("Voucher")
 }
 
 model FlashSale {
@@ -676,7 +677,7 @@ model Order {
   Shop          Shop                 @relation(fields: [shopId], references: [shopid], onDelete: NoAction, onUpdate: NoAction)
   addressShip   AddressShip          @relation(fields: [addressShipId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   paymentMethod PaymentMethod        @default(COD)
-  voucher       Voucher?             @relation(fields: [voucherId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  voucher       Coupon?              @relation(fields: [voucherId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   delivery      DeliveryType         @relation(fields: [deliveryId], references: [id])
 
   createdById Int
@@ -1036,7 +1037,7 @@ model UserVoucher {
   voucherId Int
   usedAt    DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id])
-  voucher   Voucher  @relation(fields: [voucherId], references: [id])
+  voucher   Coupon   @relation(fields: [voucherId], references: [id])
 
   @@id([userId, voucherId])
 }

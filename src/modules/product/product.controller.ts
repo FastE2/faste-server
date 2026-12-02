@@ -21,6 +21,7 @@ import {
   GetProductsManageQueryDTO,
   GetProductsQueryDTO,
   UpdateProductBodyDTO,
+  UpdateProductStatusBodyDTO,
 } from './product.dto';
 import { Ispublic } from 'src/common/decorators/auth.decorator';
 import { ActiveRolePermissions } from 'src/common/decorators/active-role-permissions.decorator';
@@ -93,6 +94,21 @@ export class ProductController {
     return this.productService.create({
       data: body,
       createdById: userId,
+      roleName,
+    });
+  }
+
+  @Patch('/:id/status')
+  updateStatus(
+    @Body() body: UpdateProductStatusBodyDTO,
+    @Param() params: GetParamsDTO,
+    @ActiveUser('userId') userId: number,
+    @ActiveRolePermissions('name') roleName: string,
+  ) {
+    return this.productService.updateStatus({
+      id: params.id,
+      status: body.status,
+      updatedById: userId,
       roleName,
     });
   }

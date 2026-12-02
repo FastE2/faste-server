@@ -5,7 +5,12 @@ import {
 } from '@nestjs/common';
 import { PaginationQueryType } from 'src/common/schemas/request.schema';
 import { UserRepository } from './user.repository';
-import { CreateUserBodyType, UpdateUserBodyType } from './user.schema';
+import {
+  CreateUserBodyType,
+  HandleShopRequestBodyType,
+  UpdateUserBodyType,
+  UpdateUserStatusBodyType,
+} from './user.schema';
 import { CommonUserRepository } from 'src/common/repositories/common-user.repository';
 import {
   EmailAlreadyExistsException,
@@ -121,6 +126,64 @@ export class UserService {
       return safeUser;
     } catch (error) {
       console.log('/user/:id', error);
+      throw error;
+    }
+  }
+
+  async updateUserStatus({
+    id,
+    status,
+    updatedById,
+    updatedByRoleName,
+  }: {
+    id: number;
+    status: UpdateUserStatusBodyType['status'];
+    updatedById: number;
+    updatedByRoleName: string;
+  }) {
+    this.verifyYourself({ userId: updatedById, userTargetId: id });
+    const userRoleId = await this.getRoleIdByUserId(id);
+    await this.verifyRoleAdmin({
+      roleIdTarget: userRoleId,
+      roleNameAgent: updatedByRoleName,
+    });
+
+    return this.userRepository.updateStatus({ id, status, updatedById });
+  }
+
+  async getShopRequests() {
+    return this.userRepository.findShopRequests();
+  }
+
+  async handleShopRequest({
+    requestId,
+    body,
+  }: {
+    requestId: number;
+    body: HandleShopRequestBodyType;
+  }) {
+    try {
+      const sellerRoleId =
+        body.status === 'APPROVED'
+          ? await this.commonRoleRepository.getSellerRoleId()
+          : undefined;
+
+      await this.userRepository.handleShopRequest({
+        requestId,
+        status: body.status,
+        sellerRoleId: sellerRoleId ?? undefined,
+      });
+
+      return {
+        message:
+          body.status === 'APPROVED'
+            ? 'Shop request approved'
+            : 'Shop request rejected',
+      };
+    } catch (error) {
+      if (isPrismaRecordNotFound(error)) {
+        throw NotFoundRecordException;
+      }
       throw error;
     }
   }

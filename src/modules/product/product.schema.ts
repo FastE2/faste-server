@@ -261,6 +261,16 @@ export const GetProductsManageQuerySchema = GetProductsQuerySchema.extend({
   sku: z.string().trim().optional(),
 });
 
+export const UpdateProductStatusBodySchema = z
+  .object({
+    status: z.enum(['PUBLISHED', 'DRAFT', 'ARCHIVED', 'BANNED', 'PENDING']),
+  })
+  .strict();
+
+export type UpdateProductStatusBodyType = z.infer<
+  typeof UpdateProductStatusBodySchema
+>;
+
 export type GetProductsQueryType = z.infer<typeof GetProductsQuerySchema>;
 export type GetProductsManageQueryType = z.infer<
   typeof GetProductsManageQuerySchema

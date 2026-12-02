@@ -6,7 +6,10 @@ import {
   GetUserSchemaOmitPwTs,
   GetUsersInclueRoleSchema,
   GetUsersResSchema,
+  HandleShopRequestBodySchema,
+  HandleShopRequestParamsSchema,
   UpdateUserBodySchema,
+  UpdateUserStatusBodySchema,
 } from './user.schema';
 
 export class GetUsersQueryDTO extends createZodDto(PaginationQuerySchema) {}
@@ -17,3 +20,12 @@ export class UpdateUserBodyDTO extends createZodDto(UpdateUserBodySchema) {}
 export class UpdateUserResDTO extends createZodDto(GetUserSchemaOmitPwTs) {}
 export class CreateUserBodyDTO extends createZodDto(CreateUserBodySchema) {}
 export class CreateUserResDTO extends createZodDto(GetUserSchemaOmitPwTs) {}
+export class UpdateUserStatusBodyDTO extends createZodDto(
+  UpdateUserStatusBodySchema,
+) {}
+export class HandleShopRequestParamsDTO extends createZodDto(
+  HandleShopRequestParamsSchema,
+) {}
+export class HandleShopRequestBodyDTO extends createZodDto(
+  HandleShopRequestBodySchema,
+) {}

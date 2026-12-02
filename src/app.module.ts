@@ -32,6 +32,9 @@ import { ReviewModule } from './modules/review/review.module';
 import { ReportModule } from './modules/report/report.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { HealthModule } from './modules/health/health.module';
+import { CouponModule } from './modules/coupon/coupon.module';
+import { NotificationModule } from './modules/notification/notification.module';
+import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
 import { RedisModule } from './infra/redis/redis.module';
 import { CronModule } from './cron/cron.module';
@@ -62,6 +65,9 @@ const modules = [
   ReviewModule,
   ReportModule,
   HealthModule,
+  CouponModule,
+  NotificationModule,
+  AuditLogModule,
 ];
 @Module({
   imports: [

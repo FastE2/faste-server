@@ -54,6 +54,32 @@ export const UpdateUserBodySchema = UserSchema.pick({
   .partial()
   .strict();
 
+export const UpdateUserStatusBodySchema = z
+  .object({
+    status: z.enum(['ACTIVE', 'INACTIVE', 'BANNED']),
+  })
+  .strict();
+
+export const HandleShopRequestParamsSchema = z
+  .object({
+    requestId: z.coerce.number().int().positive(),
+  })
+  .strict();
+
+export const HandleShopRequestBodySchema = z
+  .object({
+    status: z.enum(['APPROVED', 'REJECTED']),
+    note: z.string().optional(),
+  })
+  .strict();
+
+export type UpdateUserStatusBodyType = z.infer<
+  typeof UpdateUserStatusBodySchema
+>;
+export type HandleShopRequestBodyType = z.infer<
+  typeof HandleShopRequestBodySchema
+>;
+
 export type GetUsersInclueRoleType = z.infer<typeof GetUsersInclueRoleSchema>;
 export type GetUsersResType = z.infer<typeof GetUsersResSchema>;
 export type GetUserByIdParamsType = z.infer<typeof GetUserParamsSchema>;

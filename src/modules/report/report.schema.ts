@@ -5,6 +5,7 @@ export const DateRangeEnum = z.enum([
   'last7days',
   'last30days',
   'thisMonth',
+  'thisYear',
 ]);
 
 export const ReportQuerySchema = z
@@ -12,15 +13,23 @@ export const ReportQuerySchema = z
     dateRange: DateRangeEnum.optional(),
     from: z.coerce.date().optional(),
     to: z.coerce.date().optional(),
+    month: z.coerce.number().int().min(1).max(12).optional(),
+    year: z.coerce.number().int().min(2000).max(2100).optional(),
   })
-  .refine((data) => data.dateRange || (data.from && data.to), {
-    message: 'Either dateRange or both from/to must be provided',
-  });
+  .refine(
+    (data) =>
+      data.dateRange || (data.from && data.to) || data.year || data.month,
+    {
+      message: 'Either dateRange, from/to, or month/year must be provided',
+    },
+  );
 
 export const TopItemsQuerySchema = z.object({
   dateRange: DateRangeEnum.optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  month: z.coerce.number().int().min(1).max(12).optional(),
+  year: z.coerce.number().int().min(2000).max(2100).optional(),
   limit: z.coerce.number().int().positive().default(10),
 });
 

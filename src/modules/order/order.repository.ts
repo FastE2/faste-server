@@ -23,7 +23,10 @@ type WhereUniqueOrderType =
   | { id: number; userId: number }
   | { id: number; shopId: number };
 
-type WhereListOrderType = { userId: number } | { shopId: number };
+type WhereListOrderType =
+  | { userId: number }
+  | { shopId: number }
+  | Record<string, never>;
 
 @Injectable()
 export class OrderRepository {

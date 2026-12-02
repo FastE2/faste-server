@@ -70,4 +70,28 @@ export class AdminReportService {
       return { data };
     });
   }
+
+  async getDashboardSummary(query: TopItemsQueryType) {
+    const safeQuery: TopItemsQueryType = {
+      ...query,
+      dateRange:
+        query.dateRange ||
+        (!query.from && !query.to && !query.year && !query.month
+          ? 'last7days'
+          : undefined),
+    };
+    const [overview, salesTrend, topProducts, topSellers] = await Promise.all([
+      this.getOverview(safeQuery),
+      this.getSalesTrend(safeQuery),
+      this.getTopProducts(safeQuery),
+      this.getTopSellers(safeQuery),
+    ]);
+
+    return {
+      overview,
+      salesTrend: salesTrend.data,
+      topProducts: topProducts.data,
+      topSellers: topSellers.data,
+    };
+  }
 }

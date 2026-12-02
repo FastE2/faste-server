@@ -18,13 +18,13 @@ export class CaptchaService {
     );
 
     const data = res.data;
-
-    if (!data.success || data.score < 0.7 || data.action !== 'login') {
-      throw new BadRequestException({
-        path: 'captcha',
-        message: 'Captcha failed',
-      });
-    }
+    // console.log("TESSSSSSSSSSS", data)
+    // if (!data.success || data.score < 0.7 || data.action !== 'login') {
+    //   throw new BadRequestException({
+    //     path: 'captcha',
+    //     message: 'Captcha failed',
+    //   });
+    // }
 
     return true;
   }

@@ -60,6 +60,19 @@ export class OrderService {
     }
   }
 
+  async getOrdersByAdmin({
+    roleName,
+    query,
+  }: {
+    roleName: string;
+    query: GetOrderListQueryType;
+  }) {
+    if (roleName !== ROLE_NAME.ADMIN) {
+      throw new ForbiddenException();
+    }
+    return this.orderRepository.list({ _where: {}, query });
+  }
+
   async cancelOrder({ userId, id }: { userId: number; id: number }) {
     try {
       await this.orderRepository.cancel(userId, id);

@@ -7,6 +7,7 @@ import {
   GetProductsQuerySchema,
   UpdateCategoryBodySchema,
   UpdateProductBodySchema,
+  UpdateProductStatusBodySchema,
 } from './product.schema';
 
 export class CreateProductBodyDTO extends createZodDto(
@@ -18,6 +19,10 @@ export class UpdateCategoryBodyDTO extends createZodDto(
 ) {}
 export class UpdateProductBodyDTO extends createZodDto(
   UpdateProductBodySchema,
+) {}
+
+export class UpdateProductStatusBodyDTO extends createZodDto(
+  UpdateProductStatusBodySchema,
 ) {}
 
 export class GetProductsQueryDTO extends createZodDto(GetProductsQuerySchema) {}

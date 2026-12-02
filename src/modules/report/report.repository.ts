@@ -1,7 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { startOfDay, endOfDay, subDays, startOfMonth } from 'date-fns';
+import {
+  startOfDay,
+  endOfDay,
+  subDays,
+  startOfMonth,
+  endOfMonth,
+  startOfYear,
+  endOfYear,
+} from 'date-fns';
 
 export type DateRange = { from: Date; to: Date };
 
@@ -42,10 +50,21 @@ export class ReportRepository {
     dateRange?: string;
     from?: Date;
     to?: Date;
+    month?: number;
+    year?: number;
   }): DateRange {
     const now = new Date();
     if (query.from && query.to) {
       return { from: startOfDay(query.from), to: endOfDay(query.to) };
+    }
+    if (query.year || query.month) {
+      const targetYear = query.year ?? now.getFullYear();
+      if (query.month) {
+        const targetDate = new Date(targetYear, query.month - 1, 1);
+        return { from: startOfMonth(targetDate), to: endOfMonth(targetDate) };
+      }
+      const targetDate = new Date(targetYear, 0, 1);
+      return { from: startOfYear(targetDate), to: endOfYear(targetDate) };
     }
     switch (query.dateRange) {
       case 'today':
@@ -56,6 +75,8 @@ export class ReportRepository {
         return { from: startOfDay(subDays(now, 29)), to: endOfDay(now) };
       case 'thisMonth':
         return { from: startOfMonth(now), to: endOfDay(now) };
+      case 'thisYear':
+        return { from: startOfYear(now), to: endOfDay(now) };
       default:
         return { from: startOfDay(subDays(now, 6)), to: endOfDay(now) };
     }

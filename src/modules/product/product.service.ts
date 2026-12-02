@@ -6,6 +6,7 @@ import {
   CreateProductInDBBodyType,
   GetProductsManageQueryType,
   GetProductsQueryType,
+  UpdateProductStatusBodyType,
 } from './product.schema';
 import { ProductRepository } from './product.repository';
 import { ROLE_NAME } from 'src/common/constants/role-base.constant';
@@ -219,6 +220,44 @@ export class ProductService {
       console.log('/products/:id', error);
       throw error;
     }
+  }
+
+  async updateStatus({
+    id,
+    status,
+    updatedById,
+    roleName,
+  }: {
+    id: number;
+    status: UpdateProductStatusBodyType['status'];
+    updatedById: number;
+    roleName: string;
+  }) {
+    const product = await this.productRepository.findById({
+      id,
+      deletedAt: null,
+    });
+    if (!product) {
+      throw NotFoundRecordException;
+    }
+    this.validatePrivilege({
+      userIdRequest: updatedById,
+      createdById: product.shopId,
+      roleNameRequest: roleName,
+    });
+
+    const mappedStatus: Prisma.ProductUpdateInput['status'] =
+      status === 'BANNED'
+        ? 'ARCHIVED'
+        : status === 'PENDING'
+          ? 'DRAFT'
+          : status;
+
+    return this.productRepository.updateStatus({
+      id,
+      status: mappedStatus,
+      updatedById,
+    });
   }
 
   async delete({

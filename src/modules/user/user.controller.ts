@@ -19,6 +19,9 @@ import {
   UpdateUserResDTO,
   CreateUserBodyDTO,
   CreateUserResDTO,
+  HandleShopRequestBodyDTO,
+  HandleShopRequestParamsDTO,
+  UpdateUserStatusBodyDTO,
 } from './user.dto';
 import { ZodSerializerDto } from 'nestjs-zod';
 import { ActiveUser } from 'src/common/decorators/active-user.decorator';
@@ -33,6 +36,23 @@ export class UserController {
   @ZodSerializerDto(GetUsersResDTO)
   getAllUser(@Query() query: GetUsersQueryDTO) {
     return this.userService.getAllUsers(query);
+  }
+
+  @Get('shop-requests')
+  getShopRequests() {
+    return this.userService.getShopRequests();
+  }
+
+  @Post('shop-requests/:requestId/handle')
+  @ZodSerializerDto(MessageResDTO)
+  handleShopRequest(
+    @Param() params: HandleShopRequestParamsDTO,
+    @Body() body: HandleShopRequestBodyDTO,
+  ) {
+    return this.userService.handleShopRequest({
+      requestId: params.requestId,
+      body,
+    });
   }
 
   @Get('/:id')
@@ -50,6 +70,22 @@ export class UserController {
   ) {
     return this.userService.createUser({
       data: body,
+      updatedById: userId,
+      updatedByRoleName: roleName,
+    });
+  }
+
+  @Patch('/:id/status')
+  @ZodSerializerDto(UpdateUserResDTO)
+  updateUserStatus(
+    @Body() body: UpdateUserStatusBodyDTO,
+    @Param() params: GetUserParamsDTO,
+    @ActiveUser('userId') userId: number,
+    @ActiveRolePermissions('name') roleName: string,
+  ) {
+    return this.userService.updateUserStatus({
+      id: params.id,
+      status: body.status,
       updatedById: userId,
       updatedByRoleName: roleName,
     });

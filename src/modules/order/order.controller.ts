@@ -32,6 +32,14 @@ export class OrderController {
     return this.orderService.getOrdersByUser({ userId, query });
   }
 
+  @Get('admin')
+  getOrdersByAdmin(
+    @Query() query: GetOrderListQueryDTO,
+    @ActiveRolePermissions('name') roleName: string,
+  ) {
+    return this.orderService.getOrdersByAdmin({ roleName, query });
+  }
+
   @Get('seller')
   getOrdersByShop(
     @Query() query: GetOrderListQueryDTO,

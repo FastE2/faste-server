@@ -608,6 +608,28 @@ export class ProductRepository {
     return productUpdate;
   }
 
+  async updateStatus({
+    id,
+    status,
+    updatedById,
+  }: {
+    id: number;
+    status: Prisma.ProductUpdateInput['status'];
+    updatedById: number;
+  }) {
+    return this.prismaService.product.update({
+      where: {
+        id,
+        deletedAt: null,
+      },
+      data: {
+        status,
+        updatedById,
+        ...(status === 'PUBLISHED' ? { publishedAt: new Date() } : {}),
+      },
+    });
+  }
+
   async delete(
     {
       id,
