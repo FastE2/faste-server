@@ -514,7 +514,6 @@ model SKU {
   flashSaleItems     FlashSaleItem[]
   bundleItems        BundleItem[]
   ProductSKUSnapshot ProductSKUSnapshot[]
-  userId             Int?
 
   @@index([deletedAt])
   @@index([productId])

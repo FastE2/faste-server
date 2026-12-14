@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "SKU" DROP COLUMN IF EXISTS "userId";
