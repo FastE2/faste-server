@@ -112,6 +112,8 @@ model User {
   UserVoucher      UserVoucher[]
   Transaction      Transaction[]
   AddressLabel     AddressLabel[]
+  documents        Document[]
+  aiConversations  AiConversation[]
 
   // unique (email) when deletedAt=null
   @@index([deletedAt])
@@ -1156,6 +1158,119 @@ model ReviewReply {
   review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 
   @@index([sellerId])
+}
+
+model Document {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar
+  description String?  @db.Text
+  filePath    String   @map("file_path") @db.VarChar
+  fileSize    Int?     @map("file_size")
+  fileType    String?  @map("file_type") @db.VarChar
+  createdById Int      @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  chunks        DocumentChunk[]
+  conversations AiConversationDocument[]
+
+  @@index([createdById])
+  @@map("documents")
+}
+
+model DocumentChunk {
+  id         String                       @id @default(uuid()) @db.Uuid
+  documentId Int                          @map("document_id")
+  chunkIndex Int                          @map("chunk_index")
+  content    String                       @db.Text
+  pageNumber Int?                         @map("page_number")
+  metadata   Json?                        @db.JsonB
+  embedding  Unsupported("vector(1536)")?
+  createdAt  DateTime                     @default(now()) @map("created_at")
+  document   Document                     @relation(fields: [documentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([documentId, chunkIndex])
+  @@map("document_chunks")
+}
+
+model AiConversationDocument {
+  conversationId String         @map("conversation_id") @db.Uuid
+  documentId     Int            @map("document_id")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  document       Document       @relation(fields: [documentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([conversationId, documentId])
+  @@index([documentId])
+  @@map("ai_conversation_documents")
+}
+
+model AiConversation {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    Int      @map("user_id")
+  title     String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  documents AiConversationDocument[]
+  messages  AiMessage[]
+  llmCalls  AiLlmCall[]
+
+  @@index([userId])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String         @id @default(uuid()) @db.Uuid
+  conversationId String         @map("conversation_id") @db.Uuid
+  role           String         @db.VarChar(20)
+  content        String         @db.Text
+  toolCalls      Json           @default("[]") @map("tool_calls") @db.JsonB
+  model          String?        @db.VarChar(100)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  llmCalls       AiLlmCall[]
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+model AiLlmCall {
+  id                 String         @id @default(uuid()) @db.Uuid
+  conversationId     String         @map("conversation_id") @db.Uuid
+  assistantMessageId String?        @map("assistant_message_id") @db.Uuid
+  model              String         @db.VarChar(100)
+  inputTokens        Int?           @map("input_tokens")
+  outputTokens       Int?           @map("output_tokens")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  conversation       AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  assistantMessage   AiMessage?     @relation(fields: [assistantMessageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([conversationId, createdAt])
+  @@index([assistantMessageId])
+  @@map("ai_llm_calls")
+}
+
+model OutboxEvent {
+  id          String       @id @default(uuid()) @db.Uuid
+  eventType   String       @map("event_type") @db.VarChar(255)
+  payload     Json         @db.JsonB
+  status      OutboxStatus @default(PENDING)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  processedAt DateTime?    @map("processed_at")
+
+  @@index([status, createdAt])
+  @@map("outbox_events")
+}
+
+enum OutboxStatus {
+  PENDING    @map("pending")
+  PROCESSING @map("processing")
+  COMPLETE   @map("complete")
+  FAILED     @map("failed")
+
+  @@map("outbox_status")
 }
 
 // Enums

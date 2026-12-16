@@ -36,10 +36,13 @@ import { CouponModule } from './modules/coupon/coupon.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
+import { CorsMiddleware } from './common/middleware/cors.middleware';
 import { RedisModule } from './infra/redis/redis.module';
 import { CronModule } from './cron/cron.module';
+import { AiModule } from './modules/ai/ai.module';
 
 const modules = [
+  AiModule,
   CronModule,
   AuthModule,
   UserModule,
@@ -101,6 +104,6 @@ const modules = [
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware).forRoutes('*');
+    consumer.apply(CorsMiddleware, LoggerMiddleware).forRoutes('*');
   }
 }

@@ -38,6 +38,7 @@ const configSchema = z.object({
   ELASTICSEARCH_NODE: z.string(),
   ELASTICSEARCH_APIKEY: z.string(),
   CLOUDINARY_URL: z.string().optional(),
+  AI_SERVICE_URL: z.string().url().default('http://127.0.0.1:8000'),
   CRON_ENABLED: z
     .preprocess((val) => {
       if (val === undefined || val === null) return true;

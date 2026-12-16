@@ -88,16 +88,17 @@ export class AuthService {
     res: Response,
   ) {
     try {
-      const verifyRecaptcha = await this.captchaService.verify(
-        body.captchaToken,
-        body.ip,
-      );
-      if (!verifyRecaptcha) {
-        throw new BadRequestException({
-          path: 'captcha',
-          message: 'Captcha failed',
-        });
-      }
+      // reCAPTCHA temporarily disabled; restore together with the frontend.
+      // const verifyRecaptcha = await this.captchaService.verify(
+      //   body.captchaToken,
+      //   body.ip,
+      // );
+      // if (!verifyRecaptcha) {
+      //   throw new BadRequestException({
+      //     path: 'captcha',
+      //     message: 'Captcha failed',
+      //   });
+      // }
       // Find email exists in db
       const user = await this.commonUserRepository.findUniqueUser({
         email: body.email,

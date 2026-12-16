@@ -6,6 +6,7 @@ import { CommonRoleRepository } from 'src/common/repositories/common-role.reposi
 import { PrismaService } from 'src/prisma/prisma.service';
 
 const SellerModule = [
+  'AI',
   'AUTH',
   'MEDIA',
   'PRODUCT',
@@ -21,6 +22,7 @@ const SellerModule = [
   'FLASHSALES',
 ];
 const ClientModule = [
+  'AI',
   'AUTH',
   'MEDIA',
   'PROFILE',
@@ -127,10 +129,16 @@ async function bootstrap() {
     id: item.id,
   }));
   const sellerPermissionIds = updatedPermissionsInDb
-    .filter((item) => SellerModule.includes(item.module))
+    .filter(
+      (item) =>
+        SellerModule.includes(item.module) && item.path !== '/ai/monitor',
+    )
     .map((item) => ({ id: item.id }));
   const clientPermissionIds = updatedPermissionsInDb
-    .filter((item) => ClientModule.includes(item.module))
+    .filter(
+      (item) =>
+        ClientModule.includes(item.module) && item.path !== '/ai/monitor',
+    )
     .map((item) => ({ id: item.id }));
 
   await Promise.all([
